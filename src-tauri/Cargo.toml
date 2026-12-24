@@ -1,0 +1,25 @@
+[package]
+name = "genesis-launcher"
+version = "0.1.0"
+description = "Project Genesis Minecraft Launcher"
+authors = ["Project Genesis"]
+edition = "2021"
+
+[lib]
+name = "genesis_launcher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+thiserror = "2"
+
+md5 = "0.7"
+sha1 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
