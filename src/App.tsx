@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import type { MinecraftVersion, VersionManifest, DetectedInstance, ScanReport, ImportedInstance } from "./types";
 
-type Page = "home" | "profiles" | "mods" | "news" | "library" | "skins" | "performance";
+type Page = "home" | "profiles" | "mods" | "fixes" | "news" | "library" | "skins" | "performance";
 type Theme = "dark" | "light";
 type JavaRuntime = { path: string; version: string; major: number; architecture: string; vendor: string; source: string };
 type LaunchProgressPayload = { percent:number; stage:string; currentFile:string; speedBytesPerSec:number; completed:number; total:number };
@@ -20,6 +20,7 @@ const navItems = [
   { id: "home" as const, label: "Главная", icon: Home },
   { id: "profiles" as const, label: "Профили", icon: UserRound },
   { id: "mods" as const, label: "Моды", icon: Puzzle }, 
+  { id: "fixes" as const, label: "Исправления", icon: ShieldCheck },
   { id: "library" as const, label: "Библиотека", icon: Library },
   { id: "news" as const, label: "Новости", icon: BookOpen },
   { id: "skins" as const, label: "Скины", icon: Shirt },
@@ -270,7 +271,7 @@ function LauncherWindow() {
   const selectedVersion = selected==="latest" ? manifest?.latest.release : selected;
   // Filter the complete manifest before limiting the visible rows; otherwise old releases such as 1.16.5 are unreachable.
   const versions = useMemo(()=> (manifest?.versions??[]).filter(v => (filter==="Все" || (filter==="Релизы" ? v.type==="release" : v.type==="snapshot")) && v.id.toLowerCase().includes(search.toLowerCase())),[manifest,filter,search]);
-  useEffect(() => { if (page === "mods") void refreshMultiplayerStatus(); }, [page]);
+  useEffect(() => { if (page === "fixes") void refreshMultiplayerStatus(); }, [page]);
   async function loadManifest() {
     setLoading(true); setError("");
     try { setManifest(await invoke<VersionManifest>("get_version_manifest")); }
@@ -437,7 +438,7 @@ function LauncherWindow() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">G</div><div><b>GENESIS</b><span>MINECRAFT LAUNCHER</span></div></div>
       <div className="nav-caption">ИГРОВОЕ ПРОСТРАНСТВО</div>
-      <nav>{navItems.map(({id,label,icon:Icon})=><button key={id} className={`nav-item ${page===id?"active":""}`} onClick={()=>setPage(id)}><Icon size={19}/><span>{label}</span>{id==="mods"&&<i className="nav-count">12</i>}</button>)}</nav>
+      <nav>{navItems.map(({id,label,icon:Icon})=><button key={id} className={`nav-item ${page===id?"active":""}`} onClick={()=>setPage(id)}><Icon size={19}/><span>{label}</span></button>)}</nav>
       <div className="sidebar-bottom"><div className="sidebar-art"/><div className="launcher-version"><span className="online-dot"/>Genesis v0.1.0<small>Актуальная версия</small></div></div>
     </aside>
     <main className="main-area">
@@ -465,10 +466,17 @@ function LauncherWindow() {
         <div className="lower-grid"><section className="panel worlds-panel"><div className="panel-heading"><div><span className="red-mark"/> <b>Недавние миры</b></div><button onClick={()=>setPage("profiles")}>Открыть все <ChevronRight size={14}/></button></div><div className="world-cards"><WorldCard image="world-one" title="Выживание" meta="Основной профиль · Vanilla"/><WorldCard image="world-two" title="Новый мир" meta="Профиль для экспериментов"/><WorldCard image="world-three" title="Приключение" meta="Скоро появится"/></div></section><section className="panel news-panel"><div className="panel-heading"><div><span className="red-mark"/><b>Новости</b></div><button onClick={()=>setPage("news")}>Все новости <ChevronRight size={14}/></button></div><div className="news-thumb"/><b className="news-title">Твой следующий мир начинается здесь</b><p>Следи за обновлениями Genesis и Minecraft.</p><span className="news-date">GENESIS · НОВОСТИ</span></section></div>
       </div>}
       {page==="profiles"&&<div className="page-scroll subpage"><div className="page-heading"><div className="eyebrow">ТВОИ ИГРОВЫЕ КОНФИГУРАЦИИ</div><h1>Профили</h1><p>Отдельные игровые окружения для разных приключений.</p></div><div className="profile-grid"><article className="profile-card featured"><div className="profile-cover"/><span className="profile-badge">АКТИВНЫЙ</span><h3>Основной профиль</h3><p>Minecraft {manifest?.latest.release??"—"} · Vanilla</p><div className="profile-meta"><span><Blocks size={14}/> Чистая игра</span><span><HardDrive size={14}/> По умолчанию</span></div><button className="outline-button" onClick={()=>notify("Редактор профиля будет подключён вместе с системой профилей")}>Управление профилем</button></article><article className="profile-card create-profile"><div className="create-plus">+</div><h3>Создать профиль</h3><p>Собери отдельную конфигурацию Minecraft.</p><button className="red-button" onClick={()=>notify("Создание профилей появится в следующем этапе")}>Новый профиль</button></article></div></div>}
-      {page==="mods"&&<div className="page-scroll subpage"><div className="page-heading"><div className="eyebrow">MODS & GAME REPAIR</div><h1>Моды и исправления</h1><p>Инструменты совместимости Minecraft 1.16.5. Genesis не скачивает и не устанавливает сторонние моды автоматически.</p></div>
-        <section className="panel multiplayer-fix-panel"><div className="multiplayer-fix-heading"><div><span className="eyebrow">AUTHLIB FIX · ОСНОВНОЙ ИНСТРУМЕНТ</span><h2>Ручная замена Authlib 2.1.28</h2><p>Выбери исправленный JAR/ZIP, который получил из доверенного источника. Перед заменой Genesis сохранит оригинал и проверит обе библиотеки по SHA-1 и структуре архива.</p></div><span className="status-chip">{multiplayerStatus?.replacementApplied?"Исправление активно":multiplayerStatus?.authlibExists?"Готов к проверке":"Authlib не найдена"}</span></div>
+      {page==="mods"&&<div className="page-scroll subpage">
+        <div className="page-heading"><div className="eyebrow">GENESIS MOD CATALOG</div><h1>Моды</h1><p>Каталог модификаций для выбранного игрового профиля и модпака.</p></div>
+        <section className="panel multiplayer-catalog">
+          <div className="panel-heading"><b>Каталог модов</b><span>Fabric · Forge · NeoForge · Quilt</span></div>
+          <p className="muted-copy">Здесь будут поиск и фильтры по версии Minecraft, загрузчику и категории. Установка должна выполняться в выбранный профиль, не в общую папку .minecraft.</p>
+          <div className="info-panel"><Puzzle/><div><b>Следующий этап — подключение Modrinth</b><p>Добавим поиск проектов, карточки модов, проверку совместимости, зависимости, установку, обновление, отключение и удаление.</p></div></div>
+        </section>
+      </div>}      {page==="fixes"&&<div className="page-scroll subpage"><div className="page-heading"><div className="eyebrow">GENESIS FIX CENTER</div><h1>Исправления</h1><p>Диагностика Minecraft, восстановление файлов и инструменты устранения проблем.</p></div><div className="info-panel"><Info/><div><b>Authlib Fix пока не подтверждён</b><p>Сначала изучим журнал игры и проверим фактические файлы. Автоматически повторять неудачную замену не будем.</p></div></div>
+        <section className="panel multiplayer-fix-panel"><div className="multiplayer-fix-heading"><div><span className="eyebrow">AUTHLIB FIX · ЭКСПЕРИМЕНТАЛЬНО</span><h2>Проверка Authlib 2.1.28</h2><p>Предыдущая попытка не устранила проблему. Повторное применение временно приостановлено до проверки логов и исходных файлов.</p></div><span className="status-chip">{multiplayerStatus?.replacementApplied?"Исправление активно":multiplayerStatus?.authlibExists?"Готов к проверке":"Authlib не найдена"}</span></div>
           <div className="multiplayer-path-grid"><div><small>Игровая папка</small><code>{multiplayerStatus?.minecraftRoot??"Проверка…"}</code></div><div><small>Целевая библиотека</small><code>{multiplayerStatus?.authlibPath??"Проверка…"}</code></div><div><small>Резервная копия</small><code>{multiplayerStatus?.backupPath??"Проверка…"}</code></div></div>
-          <div className="setting-group authlib-source-field"><label htmlFor="authlib-source">Путь к исправленному файлу (.jar или .zip)</label><div className="java-manual-row"><input id="authlib-source" value={authlibSource} onChange={e=>setAuthlibSource(e.target.value)} placeholder="C:\Users\...\authlib-2.1.28-workaround.zip"/><button className="outline-button" disabled={fixBusy} onClick={()=>void chooseAuthlibFile()}><FolderOpen size={14}/> Выбрать файл</button><button className="outline-button" disabled={fixBusy||!authlibSource.trim()} onClick={()=>void applyAuthlibFix()}>Проверить и применить</button></div><p className="muted-copy">Укажи файл вручную из Проводника. Genesis не загружает workaround из непроверенных источников. Игра должна быть закрыта.</p></div>
+          <div className="setting-group authlib-source-field"><label htmlFor="authlib-source">Путь к исправленному файлу (.jar или .zip)</label><div className="java-manual-row"><input id="authlib-source" value={authlibSource} onChange={e=>setAuthlibSource(e.target.value)} placeholder="C:\Users\...\authlib-2.1.28-workaround.zip"/><button className="outline-button" disabled={fixBusy} onClick={()=>void chooseAuthlibFile()}><FolderOpen size={14}/> Выбрать файл</button><button className="outline-button" disabled onClick={()=>void applyAuthlibFix()}>Применение приостановлено</button></div><p className="muted-copy">Укажи файл вручную из Проводника. Genesis не загружает workaround из непроверенных источников. Игра должна быть закрыта.</p></div>
           <div className="multiplayer-action-row"><button className="outline-button" disabled={fixBusy} onClick={()=>void refreshMultiplayerStatus()}><RefreshCw size={14}/> Проверить наличие</button><button className="outline-button" disabled={fixBusy} onClick={()=>void runMultiplayerDiagnostics()}><ShieldCheck size={14}/> Диагностика</button><button className="red-button" disabled={fixBusy} onClick={()=>void rollbackMultiplayerFixes()}>Единый откат</button></div>
           {fixMessage&&<div className="info-panel"><Info/><div className="multiline-message">{fixMessage}</div></div>}
           {fixDiagnostics.length>0&&<div className="diagnostic-list">{fixDiagnostics.map((line,i)=><p key={i}>{line}</p>)}</div>}
